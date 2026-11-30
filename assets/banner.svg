@@ -1,0 +1,66 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 900 300" width="900" height="300" font-family="-apple-system, Segoe UI, Helvetica, Arial, sans-serif">
+  <rect width="900" height="300" rx="18" fill="#14161c"/>
+  <text x="560" y="62" text-anchor="middle" font-size="44" font-weight="800" fill="#fff">FullSight</text>
+  <text x="560" y="92" text-anchor="middle" font-size="17" fill="#9aa3b2">it sees them coming, so you don't have to</text>
+
+  <!-- road zones: time to collision -->
+  <rect x="330" y="266" width="150" height="10" fill="#e5484d"/>
+  <rect x="480" y="266" width="170" height="10" fill="#f5a524"/>
+  <rect x="650" y="266" width="230" height="10" fill="#30a46c"/>
+  <text x="405" y="294" text-anchor="middle" font-size="12" fill="#e5484d">BRAKE  ≤3 s</text>
+  <text x="565" y="294" text-anchor="middle" font-size="12" fill="#f5a524">CAUTION  3–6 s</text>
+  <text x="765" y="294" text-anchor="middle" font-size="12" fill="#30a46c">CLEAR  &gt;6 s</text>
+  <line x1="20" y1="266" x2="330" y2="266" stroke="#3a3f4b" stroke-width="2"/>
+
+  <!-- camera beam, colour follows the warning level -->
+  <polygon points="288,138 880,110 880,262 288,146" opacity="0.13">
+    <animate attributeName="fill" dur="6s" repeatCount="indefinite" calcMode="discrete"
+             keyTimes="0;0.425;0.85" values="#30a46c;#f5a524;#e5484d"/>
+  </polygon>
+
+  <!-- the bike -->
+  <g fill="none" stroke="#e8ecf2" stroke-width="5" stroke-linecap="round" stroke-linejoin="round">
+    <circle cx="150" cy="218" r="46"/>
+    <circle cx="300" cy="218" r="46"/>
+    <polyline points="150,218 215,218 195,150 150,218"/>
+    <polyline points="195,150 272,155 215,218"/>
+    <line x1="272" y1="155" x2="300" y2="218"/>
+    <line x1="268" y1="138" x2="272" y2="155"/>
+    <line x1="256" y1="136" x2="282" y2="136"/>
+    <line x1="182" y1="146" x2="210" y2="146" stroke-width="7"/>
+  </g>
+  <circle cx="150" cy="218" r="5" fill="#e8ecf2"/>
+  <circle cx="300" cy="218" r="5" fill="#e8ecf2"/>
+  <circle cx="215" cy="218" r="8" fill="none" stroke="#e8ecf2" stroke-width="4"/>
+  <!-- handlebar camera -->
+  <rect x="276" y="132" width="16" height="12" rx="3" fill="#9aa3b2"/>
+  <circle cx="290" cy="138" r="3.5" fill="#14161c"/>
+  <!-- driver alert light -->
+  <circle cx="245" cy="122" r="7">
+    <animate attributeName="fill" dur="6s" repeatCount="indefinite" calcMode="discrete"
+             keyTimes="0;0.85" values="#464b57;#ff3b3b"/>
+  </circle>
+
+  <!-- the pedestrian walking in (static fallback position for viewers without animation) -->
+  <g transform="translate(620,264)">
+    <animateTransform attributeName="transform" type="translate" dur="6s" repeatCount="indefinite"
+                      values="820,264; 420,264"/>
+    <g fill="none" stroke="#e8ecf2" stroke-width="4" stroke-linecap="round">
+      <circle cx="0" cy="-96" r="10"/>
+      <line x1="0" y1="-85" x2="0" y2="-45"/>
+      <line x1="0" y1="-75" x2="-14" y2="-55">
+        <animate attributeName="x2" dur="0.6s" repeatCount="indefinite" values="-14;12;-14"/>
+      </line>
+      <line x1="0" y1="-45" x2="-12" y2="-4">
+        <animate attributeName="x2" dur="0.6s" repeatCount="indefinite" values="-12;12;-12"/>
+      </line>
+      <line x1="0" y1="-45" x2="12" y2="-4">
+        <animate attributeName="x2" dur="0.6s" repeatCount="indefinite" values="12;-12;12"/>
+      </line>
+    </g>
+    <rect x="-26" y="-116" width="52" height="116" fill="none" stroke-width="3" stroke-dasharray="7 5">
+      <animate attributeName="stroke" dur="6s" repeatCount="indefinite" calcMode="discrete"
+               keyTimes="0;0.425;0.85" values="#30a46c;#f5a524;#e5484d"/>
+    </rect>
+  </g>
+</svg>

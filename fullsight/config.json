@@ -1,0 +1,131 @@
+{
+  "_readme": "FullSight settings: the single place for every threshold and parameter. Each section's _placeholders lists the values that are PLACEHOLDERS (starting guesses to tune on real footage) with a note on how to tune them. Values not listed there come from the spec or the model. Keys starting with _ are notes and are ignored by the code.",
+  "camera": {
+    "source": 0,
+    "width": 1280,
+    "height": 720,
+    "fps": 30,
+    "reconnect_interval_s": 1.0,
+    "_placeholders": {
+      "source": "Webcam index. 0 is usually the built-in camera on a MacBook; try 1 for the USB webcam.",
+      "width": "Requested capture width. 1280 on the laptop; use 640 on the Jetson Nano.",
+      "height": "Requested capture height. 720 on the laptop; use 480 on the Jetson Nano. Re-run --calibrate after changing it.",
+      "fps": "Requested camera frame rate. The jetson profile asks for 15 to leave CPU for detection.",
+      "reconnect_interval_s": "How often to retry opening the webcam after it drops off USB."
+    }
+  },
+  "detector": {
+    "prototxt": "models/MobileNetSSD_deploy.prototxt",
+    "caffemodel": "models/MobileNetSSD_deploy.caffemodel",
+    "input_size": 300,
+    "scale": 0.007843,
+    "mean": 127.5,
+    "swap_rb": false,
+    "classes": [
+      "person",
+      "car",
+      "bus",
+      "bicycle",
+      "motorbike"
+    ],
+    "conf_threshold": 0.4,
+    "process_every_n": 1,
+    "_placeholders": {
+      "conf_threshold": "Lower it if a person at 8-9 m is missed or flickers; raise it if you get false boxes.",
+      "process_every_n": "1 = run the detector on every frame. Raise it only if the frame rate is too low (Milestone 3)."
+    }
+  },
+  "tracker": {
+    "iou_threshold": 0.3,
+    "timeout_s": 0.7,
+    "min_hits": 3,
+    "_placeholders": {
+      "iou_threshold": "Minimum box overlap to match a detection to an existing track. Lower it if IDs switch when someone moves fast or the frame rate is low.",
+      "timeout_s": "A track that goes unseen this long is dropped.",
+      "min_hits": "Detections a track needs before it can trigger a warning. Filters one-frame false positives."
+    }
+  },
+  "distance": {
+    "focal_px": 900.0,
+    "focal_ref_frame_height": 720,
+    "edge_margin_px": 4,
+    "calibration_frames": 15,
+    "class_heights_m": {
+      "person": 1.7,
+      "car": 1.5,
+      "bus": 3.0,
+      "bicycle": 1.1,
+      "motorbike": 1.2
+    },
+    "_placeholders": {
+      "focal_px": "Rough guess for a 720p webcam. Replace it by running main.py --calibrate 3.0; the result and date go in _calibrated (in profiles.jetson.distance when calibrated on the Nano).",
+      "class_heights_m": "Typical heights. Set person to your own height before calibrating.",
+      "edge_margin_px": "A box within this many pixels of the top or bottom edge is treated as cut off and not used for distance.",
+      "calibration_frames": "Frames averaged (median) when calibrating."
+    }
+  },
+  "ttc": {
+    "smoothing_tau_s": 0.3,
+    "slope_window_s": 1.0,
+    "min_span_s": 0.5,
+    "min_closing_speed_mps": 0.3,
+    "_placeholders": {
+      "smoothing_tau_s": "EMA time constant for distance and box height. Larger = smoother but slower to react (the EMA lag itself is corrected in ttc.py). 0.3 chosen with sim_approach.py at 3% box noise.",
+      "slope_window_s": "How much smoothed history the closing speed is fitted over. 1.0 s instead of the spec's ~0.5 s: in simulation 0.5 s gave false ORANGE warnings at 3% box noise. Try 0.5-0.7 if real boxes are steadier.",
+      "min_span_s": "Minimum history a track needs before it reports a closing speed.",
+      "min_closing_speed_mps": "Below this closing speed TTC is infinite (spec value 0.3 m/s)."
+    }
+  },
+  "decision": {
+    "ttc_source": "distance",
+    "orange_ttc_s": 6.0,
+    "red_ttc_s": 3.0,
+    "confirm_frames": 3,
+    "red_clear_frames": 15,
+    "_placeholders": {
+      "ttc_source": "Which TTC drives the warning: distance, bbox (box growth), or min (the lower of the two).",
+      "confirm_frames": "Processed frames a new level must hold before it is shown.",
+      "red_clear_frames": "Processed frames below RED before RED clears. 15 is about 0.5 s at 30 fps; lower it on the Nano."
+    }
+  },
+  "display": {
+    "window_name": "FullSight",
+    "fullscreen": true,
+    "mode_label": "CAMERA ONLY (radar pending)"
+  },
+  "output": {
+    "log_dir": "logs",
+    "record_dir": "recordings"
+  },
+  "stream": {
+    "port": 8080,
+    "jpeg_quality": 70,
+    "_placeholders": {
+      "jpeg_quality": "Browser stream image quality, 1-100. Lower it if the stream lags over Wi-Fi."
+    }
+  },
+  "profiles": {
+    "_readme": "Per-device overrides, merged on top of the settings above. 'jetson' is applied automatically on the Jetson Nano (detected via /etc/nv_tegra_release). Force one with main.py --profile NAME, or --profile none.",
+    "jetson": {
+      "camera": {
+        "width": 640,
+        "height": 480,
+        "fps": 15
+      },
+      "tracker": {
+        "iou_threshold": 0.2,
+        "timeout_s": 1.2,
+        "min_hits": 2
+      },
+      "decision": {
+        "confirm_frames": 2,
+        "red_clear_frames": 4
+      },
+      "_placeholders": {
+        "camera": "640x480 at 15 fps keeps the Nano's 2 CPU cores (5 W mode) free for detection.",
+        "tracker": "Looser matching for a low detection rate: boxes move more between detections.",
+        "decision": "Hysteresis counts processed frames, so fewer frames at the Nano's lower rate. At ~4 fps: 2 frames = 0.5 s to change level, 4 frames = 1 s to clear RED. Re-tune after measuring FPS."
+      }
+    }
+  }
+}
